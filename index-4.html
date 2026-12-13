@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 8 Lab</title>
+    <style>
+        .output {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 64px;
+            font-weight: bold;
+            display: none;
+        }
+        form {
+            display: grid;
+            grid-template-columns: minmax(100px, max-content) auto;
+            grid-template-rows: min-content;
+        }
+        button {
+            margin-top: 30px;
+        }
+        label {
+            margin-right: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Week 8 Lab: AJAX & Fetch API in JavaScript</h1>
+    <form>
+        <select>
+            <option value="">Select a category</option>
+        </select>
+        <input type="number" placeholder="1" maxlength="1" required>
+        <button id="submit">Submit</button>
+    </form>
+    <div class="output">
+        Message placeholder
+    </div>
+    <script>
+
+    let options = ['planets', 'starships', 'vehicles', 'people', 'films'];
+
+    let form = document.querySelector('form');
+    let select = document.querySelector('select');
+    let inputs = document.querySelectorAll('input');
+    let output = document.querySelector('.output');
+
+    // Populate the select element
+    for (let option of options) {
+        let newOption = document.createElement('option');
+        newOption.value = option;
+        newOption.textContent = option;
+        select.append(newOption);
+    }
+
+// Add submit event listener
+    form.addEventListener('submit', function(event) {
+        event.preventDefault();
+        getData();
+    });
+
+// Asynchronous function
+    async function getData() {
+        try {
+            let category = select.value;
+            let id = inputs[0].value;
+
+            let url = `https://swapi.dev/api/${category}/${id}/`;
+
+            let response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error('Unable to retrieve the requested data. There is either no data for this category or the ID is invalid.');
+            }
+
+            let data = await response.json();
+
+            console.log(data);
+
+            // Get the first three properties
+            let entries = Object.entries(data);
+            let firstThree = entries.slice(0, 3);
+
+            // Display the properties and values
+            output.style.display = 'block';
+
+            output.innerHTML = firstThree.map(([key, value]) => {
+               return `<p><strong>${key}:</strong> ${JSON.stringify(value)}</p>`;
+            }).join('');
+
+        } catch(error) {
+            console.error(error);
+
+            output.style.display = 'block';
+            output.innerHTML = `Error: ${error.message}`;
+        }
+    }
+
+      
+       
+    </script>
+</body>
+</html>
